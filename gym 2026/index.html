@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Gym Progress</title>
+
+<style>
+
+body {
+  background:#3a3a3a;
+  color:white;
+  font-family:Arial, sans-serif;
+  text-align:center;
+  padding:40px 15px;
+}
+
+button {
+  padding:14px 22px;
+  margin:7px;
+  border-radius:10px;
+  border:none;
+  font-size:17px;
+  cursor:pointer;
+}
+
+.category {
+  background:#555;
+  color:white;
+}
+
+.exercise-button {
+  display:block;
+  width:240px;
+  margin:10px auto;
+  background:#555;
+  color:white;
+}
+
+.exercise-card {
+  background:#505050;
+  max-width:550px;
+  margin:20px auto;
+  padding:20px;
+  border-radius:15px;
+}
+
+.inputs {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin:10px;
+  flex-wrap:wrap;
+}
+
+input {
+  width:60px;
+  padding:8px;
+  border-radius:8px;
+  border:none;
+}
+
+.add-button {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<h1>GYM PROGRESS</h1>
+
+
+<button onclick="startWorkout('ANTERIOR')">
+Anterior
+</button>
+
+
+<button onclick="startWorkout('POSTERIOR')">
+Posterior
+</button>
+
+
+<script>
+
+
+let currentWorkout="";
+let exercises=[];
+
+
+function startWorkout(workout){
+
+currentWorkout=workout;
+
+exercises =
+JSON.parse(localStorage.getItem(workout)) || [];
+
+
+document.body.innerHTML = `
+
+<h1>${workout}</h1>
+<button onclick="goHome()">
+Home
+</button>
+
+<button class="add-button"
+onclick="showCategories()">
++ Add Exercise
+</button>
+
+
+<div id="exerciseList"></div>
+
+
+<div id="menu"></div>
+
+`;
+
+
+displayExercises();
+
+}
+
+
+function displayExercises(){
+
+let list=document.getElementById("exerciseList");
+
+list.innerHTML="";
+
+
+exercises.forEach((e,i)=>{
+
+
+let sets="";
+
+
+e.sets.forEach((set,s)=>{
+
+sets += `
+
+<div class="inputs">
+
+<b>Set ${s+1}</b>
+
+<input
+type="number"
+placeholder="kg"
+value="${set.weight}"
+oninput="
+exercises[${i}].sets[${s}].weight=this.value;
+autoSave();
+">
+
+kg
+
+×
+
+<input
+type="number"
+placeholder="reps"
+value="${set.reps}"
+oninput="
+exercises[${i}].sets[${s}].reps=this.value;
+autoSave();
+">
+
+RIR
+
+<input
+type="number"
+placeholder="RIR"
+value="${set.rir}"
+oninput="
+exercises[${i}].sets[${s}].rir=this.value;
+autoSave();
+">
+
+<button
+onclick="removeSet(${i},${s})">
+✕
+</button>
+
+</div>
+
+`;
+
+});
+
+
+sets += `
+
+<button onclick="removeExercise(${i})">
+Remove Exercise
+</button>
+
+`;
+
+
+
+list.innerHTML += `
+
+<div class="exercise-card">
+
+<h2>
+${e.name} ⓘ
+</h2>
+
+
+${sets}
+
+
+<button onclick="addSet(${i})">
++ Add Set
+</button>
+
+
+</div>
+
+`;
+
+});
+
+
+}
+function removeSet(exerciseIndex,setIndex){
+
+if(exercises[exerciseIndex].sets.length==1){
+return;
+}
+
+exercises[exerciseIndex].sets.splice(setIndex,1);
+
+autoSave();
+
+displayExercises();
+
+}
+
+
+
+function addExercise(name){
+
+
+exercises.push({
+
+name:name,
+
+sets:[
+
+{
+weight:"",
+reps:"",
+rir:""
+},
+
+{
+weight:"",
+reps:"",
+rir:""
+}
+
+]
+
+});
+
+
+autoSave();
+
+displayExercises();
+
+document.getElementById("menu").innerHTML="";
+
+
+}
+
+
+
+function addSet(index){
+
+
+exercises[index].sets.push({
+
+weight:"",
+reps:"",
+rir:""
+
+});
+
+
+autoSave();
+
+displayExercises();
+
+
+}
+
+
+
+function autoSave(){
+
+localStorage.setItem(
+currentWorkout,
+JSON.stringify(exercises)
+);
+
+}
+
+
+function showCategories(){
+
+let menu=document.getElementById("menu");
+
+
+if(currentWorkout=="ANTERIOR"){
+
+
+menu.innerHTML=`
+
+<h2>Anterior</h2>
+
+
+<button class="category" onclick="showChest()">
+Chest
+</button>
+
+
+<button class="category" onclick="showShoulders()">
+Shoulders
+</button>
+
+
+<button class="category" onclick="showTriceps()">
+Triceps
+</button>
+
+
+<button class="category" onclick="showQuads()">
+Quads
+</button>
+
+`;
+
+}
+
+
+else{
+
+
+menu.innerHTML=`
+
+<h2>Posterior</h2>
+
+
+<button class="category" onclick="showBack()">
+Back
+</button>
+
+
+<button class="category" onclick="showBiceps()">
+Biceps
+</button>
+
+
+<button class="category" onclick="showAbs()">
+Abs
+</button>
+
+
+<button class="category" onclick="showHamstrings()">
+Hamstrings
+</button>
+
+
+<button class="category" onclick="showForearms()">
+Forearms
+</button>
+
+
+<button class="category" onclick="showCalves()">
+Calves
+</button>
+
+`;
+
+}
+
+
+}
+
+
+
+function button(name){
+
+return `
+
+<button class="exercise-button"
+onclick="addExercise('${name}')">
+
+${name}
+
+</button>
+
+`;
+
+}
+
+
+function showChest(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Chest Press")}
+${button("Incline Chest Press")}
+${button("Pec Deck")}
+${button("Bench Press")}
+${button("Incline Bench Press")}
+${button("Push-Ups")}
+
+`;
+
+}
+
+
+function showShoulders(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Machine Shoulder Press")}
+${button("Barbell Shoulder Press")}
+${button("Standing Lateral Raise")}
+${button("Seated Lateral Raise")}
+${button("Cable Lateral Raise")}
+
+`;
+
+}
+
+
+function showTriceps(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Triceps Pushdown")}
+${button("Cable Triceps Extension")}
+${button("Dips")}
+${button("Overhead Triceps Extension")}
+${button("JM Press")}
+
+`;
+
+}
+
+
+function showQuads(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Leg Extension")}
+${button("Hack Squat")}
+${button("Horizontal Leg Press")}
+${button("Leg Press")}
+
+`;
+
+}
+
+
+function showBack(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Lat Pulldown")}
+${button("T-Bar Row")}
+${button("Shrugs")}
+${button("Rows")}
+
+`;
+
+}
+
+
+function showBiceps(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Dumbbell Curls")}
+${button("Cable Curls")}
+${button("Preacher Curl")}
+${button("Barbell Curls")}
+
+`;
+
+}
+
+
+function showAbs(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Cable Ab Crunch")}
+
+`;
+
+}
+
+
+function showHamstrings(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Standing Hamstring Curl")}
+${button("Lying Hamstring Curl")}
+${button("SLDL")}
+${button("45 Degree Back Extension")}
+
+`;
+
+}
+
+
+function showForearms(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Wrist Curls")}
+${button("Wrist Flexion")}
+${button("Reverse Curl")}
+${button("Cable Reverse Curl")}
+${button("Machine Hammer Curls")}
+
+`;
+
+}
+
+
+function showCalves(){
+
+document.getElementById("menu").innerHTML=`
+
+${button("Leg Press Calf Raise")}
+${button("Calf Machine")}
+
+`;
+
+}
+function goHome(){
+
+location.reload();
+
+}
+function removeExercise(index){
+
+exercises.splice(index, 1);
+
+localStorage.setItem(
+  currentWorkout,
+  JSON.stringify(exercises)
+);
+
+displayExercises();
+
+}
+
+</script>
+
+</body>
+
+</html>
